@@ -57,3 +57,12 @@ test('a saved real run exports a separate recorded mode',()=>{
   const r=makeReport({text:'Next.js 的 fetch 默认缓存。',claims:[],mode:'recorded_live_run',agent_run:{id:'saved-real',source_mode:'live_agent',trace:[],recorded_at:'2026-11-26T13:53:12+08:00'}},fixture);
   assert.equal(r.mode,'recorded_live_run');assert.match(r.notice,/离线查看/);assert.match(r.notice,/官方正文读取失败/);assert.equal(r.agent_run.source_mode,'live_agent');
 });
+test('a Zhihu search excerpt keeps its source and limitation in the report',()=>{
+  const claim=extractClaims('Docker Compose version 字段需要核对。','现代 Docker Compose').claims[0];
+  const report=makeReport({title:'站内搜索',text:claim.claim,claims:[claim],
+    source_url:'https://www.zhihu.com/question/1',source_title:'Compose 教程',
+    source_kind:'zhihu_search_excerpt'},fixture);
+  assert.equal(report.source_kind,'zhihu_search_excerpt');
+  assert.equal(report.source_url,'https://www.zhihu.com/question/1');
+  assert.match(reportMarkdown(report),/完整教程需要打开原文/);
+});

@@ -10,7 +10,7 @@ function link(url) {
   catch { return '#'; }
 }
 
-let fixtures, recorded, evidence, session;
+let fixtures, recorded, evidence, session, selectedSource;
 let activeIndex = 0;
 let page = 'input';
 let deskPage = 'input';
@@ -40,6 +40,7 @@ function show(name, focus = true) {
 function start(next, sources = fixtures.evidence) {
   const apply = () => {
     session = next;
+    selectedSource = null;
     evidence = sources;
     activeIndex = 0;
     for (const key of ['text','target','original','title']) byId(key).value = next[key] || '';
@@ -76,12 +77,13 @@ function loadRecord(job = recorded) {
     return claim;
   });
   start({title:input.title,text:input.text,target:input.target_scope,original:input.original_scope,
+    source_url:job.source_url,source_title:job.source_title,source_kind:job.source_kind,
     mode:job.mode,claims,agent_run:{id:job.id,status:job.status,trace:job.trace,
       recorded_at:job.recorded_at,model_response:result.model_raw,business_attempts:result.business_attempts}},[...sources.values()]);
 }
 
 function queue() {
-  byId('review-context').textContent = session.title+' · '+session.claims.filter(c=>c.reviewed).length+' / '+session.claims.length+' 已确认';
+  byId('review-context').textContent = session.title+' · '+session.claims.filter(c=>c.reviewed).length+' / '+session.claims.length+' 已确认'+(session.source_kind==='zhihu_search_excerpt'?' · 来自知乎搜索摘要':'');
   byId('claims').innerHTML = session.claims.map((c,i)=>
     `<button data-index="${i}" ${i===activeIndex?'aria-current="true"':''}><small>${escape(c.id)} · ${c.reviewed?'已确认':'待复核'}</small><span>${escape(c.claim)}</span></button>`).join('');
 }
@@ -93,6 +95,7 @@ function drawReview() {
   const status = c.reviewed ? '已确认' : c.model_used ? (session.mode==='live_agent'?'DeepSeek 建议 · 待复核':'历史模型建议 · 待复核') : c.reference_used ? '样例参考 · 待复核' : '待复核';
   byId('detail').innerHTML = `<small>${escape(c.id)} · 原文第 ${escape(c.source_line)} 行</small>
     <h2 class="statement">${escape(c.claim)}</h2><p class="meta">适用环境 · ${escape(c.target_scope || '待补充')}</p>
+    ${session.source_url?`<p class="meta">知乎搜索摘要 · <a href="${link(session.source_url)}" target="_blank" rel="noopener noreferrer">阅读原文</a></p>`:''}
     <section class="section"><h3>官方证据</h3>${sources.map((e,i)=>`<details class="proof" ${i===0?'open':''}><summary>${escape(e.title)}</summary>
     <blockquote>${escape(e.excerpt)}</blockquote><small>${escape(e.scope)} · 快照 ${escape(e.captured_at.slice(0,10))} · <a href="${link(e.url)}" target="_blank" rel="noopener">原文</a></small>
     <label><input type="checkbox" data-proof="${escape(e.id)}" ${c.evidence_ids.includes(e.id)?'checked':''}> 引用这份证据</label></details>`).join('') || '<p>当前主题暂无快照，可记录证据不足和待补充材料。</p>'}</section>
@@ -123,7 +126,7 @@ function edit(event) {
 function report() { return makeReport(session,{evidence}); }
 function drawReport() {
   const r = report();
-  byId('report-title').textContent = r.title;
+  byId('report-title').textContent = r.title+(r.source_kind==='zhihu_search_excerpt'?' · 核验材料为知乎搜索摘要':'');
   byId('counts').textContent = r.counts.confirmed+' 条已确认 · '+r.counts.pending+' 条待复核';
   byId('reports').innerHTML = r.claims.map((c,i)=>
     `<article class="report-item card"><small>${escape(c.id)} · ${c.status ? STATUS[c.status]+' · 已确认':'待复核'}</small>
@@ -153,10 +156,12 @@ async function boot() {
         const text = value('text'), target = value('target'), original = value('original');
         const result = extractClaims(text,target,original);
         if (result.truncated) throw Error('本次超过 24 条陈述，请分段核验。');
-        if (session && session.text===text && session.target===target && session.original===original) {
+        if (session && session.text===text && session.target===target && session.original===original && (session.source_url||null)===(selectedSource?.url||null)) {
           session.title=value('title')||'教程核验'; show('review'); return;
         }
-        start({title:value('title')||'教程核验',text,target,original,claims:result.claims});
+        start({title:value('title')||'教程核验',text,target,original,claims:result.claims,
+          source_url:selectedSource?.url,source_title:selectedSource?.title,
+          source_kind:selectedSource?'zhihu_search_excerpt':undefined});
       } catch (err) {byId('input-error').textContent=err.message;byId('input-error').hidden=false;}
     };
     document.querySelectorAll('[data-sample]').forEach(el=>el.onclick=()=>sample(el.dataset.sample));
@@ -188,18 +193,38 @@ async function setupService() {
   const response = await fetch('/api/session');
   if (!response.ok) return;
   const auth = await response.json();
-  const nav = byId('desk-tab').parentNode;
-  if (auth.login) {
-    const account = document.createElement('button');
-    account.textContent = auth.user ? '退出登录' : '知乎登录';
-    account.onclick = async () => {
-      if (!auth.user) { location.assign('/auth/zhihu'); return; }
-      const res = await fetch('/api/logout',{method:'POST',headers:{'X-Robinet-CSRF':auth.csrf}});
-      if(res.ok) location.replace('/');
+  if (auth.search) {
+    byId('zhihu-search').hidden = false;
+    document.querySelector('#input .intro p').textContent='搜索知乎教程、选一个样例，或粘贴原文。';
+    byId('search-form').onsubmit = async event => {
+      event.preventDefault();
+      const query = byId('search-query').value.trim();
+      const submit = byId('search-submit');
+      if (query.length < 2) { byId('search-status').textContent='请输入至少 2 个字的技术主题。'; return; }
+      submit.disabled=true;
+      byId('search-status').textContent='正在查找知乎教程…';
+      try {
+        const res = await fetch('/api/tutorials/search',{method:'POST',headers:{'Content-Type':'application/json','X-Robinet-CSRF':auth.csrf},body:JSON.stringify({query})});
+        const data = await res.json();
+        if (!res.ok) throw Error(data.error || '搜索暂时不可用。');
+        byId('search-status').textContent=data.results.length?`找到 ${data.results.length} 条相关内容。当前展示搜索摘要。`:'没有找到相关内容，请换一个关键词。';
+        byId('search-results').innerHTML=data.results.map((item,i)=>`<article class="search-result"><h3>${escape(item.title)}</h3><small>${escape(item.author || '知乎内容')}${item.published_at?' · '+new Date(item.published_at*1000).toLocaleDateString('zh-CN'):''}</small><p>${escape(item.excerpt)}</p><div class="actions"><button type="button" class="secondary" data-use-search="${i}" ${item.excerpt.length<5?'disabled':''}>使用这段摘要</button><a href="${link(item.url)}" target="_blank" rel="noopener noreferrer">阅读原文</a></div></article>`).join('');
+        byId('search-results').onclick = event => {
+          const button=event.target.closest('[data-use-search]');
+          if (!button) return;
+          const item=data.results[Number(button.dataset.useSearch)];
+          selectedSource={url:item.url,title:item.title};
+          byId('text').value=item.excerpt;
+          byId('target').value='';
+          byId('title').value=item.title;
+          byId('text').focus();
+          byId('text').scrollIntoView({block:'center',behavior:'smooth'});
+        };
+      } catch (error) { byId('search-status').textContent=error.message; byId('search-results').replaceChildren(); }
+      finally { submit.disabled=false; }
     };
-    nav.append(account);
   }
-  if (!auth.model || !auth.user) return;
+  if (!auth.model) return;
   const run = document.createElement('button');
   run.type='button';run.className='secondary';run.textContent='用 DeepSeek 核验';
   byId('tutorial').querySelector('.actions').prepend(run);
@@ -210,9 +235,10 @@ async function setupService() {
     run.disabled=true;run.textContent='正在取证并核验…';
     try {
       const res=await fetch('/api/assess',{method:'POST',headers:{'Content-Type':'application/json','X-Robinet-CSRF':auth.csrf},body:JSON.stringify(body)});
-      if(!res.ok)throw Error((await res.json().catch(()=>({}))).error || '实时请求失败，请检查登录状态。');
+      if(!res.ok)throw Error((await res.json().catch(()=>({}))).error || '实时请求失败，请稍后重试。');
       const result=await res.json();
       loadRecord({mode:'live_agent',id:crypto.randomUUID(),status:result.model_assessment.suggestions.length?'awaiting_review':'needs_review',trace:result.trace,result,
+        source_url:selectedSource?.url,source_title:selectedSource?.title,source_kind:selectedSource?'zhihu_search_excerpt':undefined,
         input:{...body,title:body.title||'DeepSeek 教程核验',target_scope:body.target,original_scope:body.original}});
     } catch(err){byId('input-error').textContent=err.message;byId('input-error').hidden=false;}
     finally{run.disabled=false;run.textContent='用 DeepSeek 核验';}

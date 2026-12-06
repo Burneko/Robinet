@@ -68,6 +68,7 @@ export function makeReport(state,fixtures,now=new Date().toISOString()) {
             sample_reference_id:c.sample_id||null};
   });
   return {schema_version:1,title:state.title||'未命名教程',created_at:now,mode:state.mode||'offline_replay',
+          source_url:state.source_url||null,source_title:state.source_title||null,source_kind:state.source_kind||null,
           notice:state.mode==='recorded_live_run'?'这是保存的真实调用结果，当前仅离线查看，没有发起新的搜索或模型调用。运行时官方正文读取失败，采用了有日期的官方快照。模型建议仍需用户复核。':state.mode==='live_agent'?'服务端受控核验，已执行步骤以任务轨迹为准。仅通过格式与引用检查的建议可填入判断；结论仍需用户复核，不代表已复现具体项目。':'本地规则拆分与快照检索，结论由用户复核。没有为本篇教程调用实时搜索或模型；样例参考不是自动模型预测。',
           agent_run:state.agent_run||null,
           source_text:state.text,claims,evidence:fixtures.evidence.filter(e=>used.has(e.id)),
@@ -78,6 +79,8 @@ export function reportMarkdown(report) {
   const safe=s=>String(s??'').replaceAll('`','\\`').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('[','\\[').replaceAll(']','\\]').replaceAll('#','\\#');
   const parts=[`# 知更核验报告 · ${safe(report.title)}`,`生成时间：${report.created_at}`,report.notice,
     `共 ${report.counts.total} 条；已确认 ${report.counts.confirmed} 条；待复核 ${report.counts.pending} 条。`];
+  if(report.source_url) parts.push(`知乎搜索摘要来源：${safe(report.source_title||'未命名内容')}`,`原文：${report.source_url}`,
+    '当前核验材料为搜索摘要。完整教程需要打开原文后另行核对。');
   if(report.agent_run) parts.push('## 智能体执行记录',`模式：${report.mode}；任务：${report.agent_run.id}；状态：${report.agent_run.status}`,
     ...report.agent_run.trace.map(e=>`${e.stage} · ${safe(e.message)}`));
   for(const c of report.claims) parts.push(`## ${c.id} · ${c.review_state==='user_confirmed'?STATUS[c.status]:'待复核'}`,
