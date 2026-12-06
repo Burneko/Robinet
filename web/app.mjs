@@ -40,7 +40,7 @@ function show(name, focus = true) {
 function start(next, sources = fixtures.evidence) {
   const apply = () => {
     session = next;
-    selectedSource = null;
+    selectedSource = next.source_url ? {url:next.source_url,title:next.source_title} : null;
     evidence = sources;
     activeIndex = 0;
     for (const key of ['text','target','original','title']) byId(key).value = next[key] || '';
@@ -149,6 +149,7 @@ async function boot() {
   try {
     const read = async path => {const response=await fetch(path);if(!response.ok)throw Error('读取失败');return response.json();};
     [fixtures,recorded] = await Promise.all([read('./fixtures.json'),read('./validated-run.json')]);
+    byId('text').addEventListener('input',()=>{selectedSource=null;});
     byId('tutorial').onsubmit = event => {
       event.preventDefault();
       const value = id => byId(id).value.trim();
@@ -190,7 +191,9 @@ async function boot() {
 boot();
 
 async function setupService() {
-  const response = await fetch('/api/session');
+  const sharecode = new URLSearchParams(location.search).get('sharecode');
+  const api = path => sharecode ? `${path}?sharecode=${encodeURIComponent(sharecode)}` : path;
+  const response = await fetch(api('/api/session'));
   if (!response.ok) return;
   const auth = await response.json();
   if (auth.search) {
@@ -204,7 +207,7 @@ async function setupService() {
       submit.disabled=true;
       byId('search-status').textContent='正在查找知乎教程…';
       try {
-        const res = await fetch('/api/tutorials/search',{method:'POST',headers:{'Content-Type':'application/json','X-Robinet-CSRF':auth.csrf},body:JSON.stringify({query})});
+        const res = await fetch(api('/api/tutorials/search'),{method:'POST',headers:{'Content-Type':'application/json','X-Robinet-CSRF':auth.csrf},body:JSON.stringify({query})});
         const data = await res.json();
         if (!res.ok) throw Error(data.error || '搜索暂时不可用。');
         byId('search-status').textContent=data.results.length?`找到 ${data.results.length} 条相关内容。当前展示搜索摘要。`:'没有找到相关内容，请换一个关键词。';
@@ -234,7 +237,7 @@ async function setupService() {
     if(!window.confirm('将正文、适用版本及证据提交给 DeepSeek，消耗一次服务端任务预算。继续？'))return;
     run.disabled=true;run.textContent='正在取证并核验…';
     try {
-      const res=await fetch('/api/assess',{method:'POST',headers:{'Content-Type':'application/json','X-Robinet-CSRF':auth.csrf},body:JSON.stringify(body)});
+      const res=await fetch(api('/api/assess'),{method:'POST',headers:{'Content-Type':'application/json','X-Robinet-CSRF':auth.csrf},body:JSON.stringify(body)});
       if(!res.ok)throw Error((await res.json().catch(()=>({}))).error || '实时请求失败，请稍后重试。');
       const result=await res.json();
       loadRecord({mode:'live_agent',id:crypto.randomUUID(),status:result.model_assessment.suggestions.length?'awaiting_review':'needs_review',trace:result.trace,result,
