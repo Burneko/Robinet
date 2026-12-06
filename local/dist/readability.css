@@ -1,0 +1,22 @@
+/* Keep working text legible while allowing evidence metadata to stay compact. */
+.side-note p { font-size:18px; }
+.subtitle { font-size:16px; }
+.field-label { font-size:14px; }
+input, textarea, #text, .claim-card p, .detail-claim, .edit-text, .review-text { font-size:16px; }
+.panel-heading .label, .label, .panel-subtext { font-size:12px; }
+.evidence-title, .evidence-card blockquote, .evidence-card details { font-size:14px; }
+.evidence-scope { font-size:12px; }
+.evidence-date { font-size:12px; }
+.scope-grid textarea { font-size:14px; min-height:96px; }
+.scope-grid .field-label, .section-heading { font-size:14px; }
+.judgment-grid select { font-size:14px; }
+.review-text { min-height:96px; }
+.report-item p, .search-result, pre { font-size:16px; }
+.report-item .scope-line, .search-result .search-content, .search-result summary { font-size:14px; }
+.examples b { font-size:14px; }
+@media (max-width:1250px) { .side-note p { font-size:16px; } }
+@media (max-width:700px) {
+  .subtitle { font-size:14px; }
+  .report-item p { font-size:16px; }
+  .report-item .scope-line { font-size:14px; }
+}

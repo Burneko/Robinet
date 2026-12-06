@@ -1,0 +1,325 @@
+{
+  "schema_version": 1,
+  "id": "recorded-20261126-135218-285044",
+  "mode": "recorded_live_run",
+  "source_mode": "live_agent",
+  "recorded_at": "2026-11-26T13:53:12.752129+08:00",
+  "status": "awaiting_review",
+  "trace": [
+    {
+      "stage": "extract",
+      "message": "本地预处理得到 3 条候选陈述，处理前 3 条；不是模型提取。",
+      "state": "completed",
+      "at": "2026-11-26T05:52:57.889456+00:00"
+    },
+    {
+      "stage": "plan",
+      "message": "按主题和目标环境检索；官方材料用于取证，社区摘要仅作线索。",
+      "state": "completed",
+      "at": "2026-11-26T05:52:57.890454+00:00"
+    },
+    {
+      "stage": "budget",
+      "message": "免费额度与本次上限检查通过。",
+      "state": "completed",
+      "at": "2026-11-26T05:52:59.729616+00:00"
+    },
+    {
+      "stage": "search",
+      "message": "实时检索：Next.js fetch force-cache 缓存 Next.js 15 App Router；不假定具体项目实测结果 official documentation",
+      "state": "running",
+      "at": "2026-11-26T05:52:59.729616+00:00"
+    },
+    {
+      "stage": "search",
+      "message": "实时检索：Next.js fetch force-cache 缓存 Next.js 15 App Router；不假定具体项目实测结果 教程 条件",
+      "state": "running",
+      "at": "2026-11-26T05:53:02.617712+00:00"
+    },
+    {
+      "stage": "search",
+      "message": "检索步骤完成。摘要仅作线索，不替代官方全文。",
+      "state": "completed",
+      "at": "2026-11-26T05:53:04.394335+00:00"
+    },
+    {
+      "stage": "evidence",
+      "message": "一份官方正文未能获取，保留历史快照并标注日期。",
+      "state": "warning",
+      "at": "2026-11-26T05:53:05.287260+00:00"
+    },
+    {
+      "stage": "evidence",
+      "message": "一份官方正文未能获取，保留历史快照并标注日期。",
+      "state": "warning",
+      "at": "2026-11-26T05:53:06.414859+00:00"
+    },
+    {
+      "stage": "evidence",
+      "message": "收集 2 份官方证据；每份保留范围、日期和摘录。",
+      "state": "completed",
+      "at": "2026-11-26T05:53:06.414859+00:00"
+    },
+    {
+      "stage": "model",
+      "message": "提交一次模型核验；没有格式修复重试。",
+      "state": "running",
+      "at": "2026-11-26T05:53:06.415495+00:00"
+    },
+    {
+      "stage": "validate",
+      "message": "结构校验：通过；可供复核的建议 3 条。",
+      "state": "completed",
+      "at": "2026-11-26T05:53:12.223747+00:00"
+    },
+    {
+      "stage": "review",
+      "message": "所有结论都需要用户确认；格式不合格时保留原文，不自动重试。",
+      "state": "completed",
+      "at": "2026-11-26T05:53:12.223747+00:00"
+    }
+  ],
+  "result": {
+    "claims": [
+      {
+        "id": "C01",
+        "claim": "Next.js 14 App Router 的服务端 fetch 默认缓存，因此迁移至 Next.js 15 后也无需指定缓存选项。",
+        "source_line": 1,
+        "original_scope": "Next.js 14 App Router 服务端 fetch；排除动态 API 等缓存例外",
+        "target_scope": "Next.js 15 App Router；不假定具体项目实测结果",
+        "family": "Next.js"
+      },
+      {
+        "id": "C02",
+        "claim": "在 Next.js 15 中可通过 cache: 'force-cache' 显式选择缓存。",
+        "source_line": 2,
+        "original_scope": "Next.js 14 App Router 服务端 fetch；排除动态 API 等缓存例外",
+        "target_scope": "Next.js 15 App Router；不假定具体项目实测结果",
+        "family": "Next.js"
+      },
+      {
+        "id": "C03",
+        "claim": "只要使用 force-cache，我这个未提供配置和测量数据的项目就一定快两倍。",
+        "source_line": 3,
+        "original_scope": "Next.js 14 App Router 服务端 fetch；排除动态 API 等缓存例外",
+        "target_scope": "Next.js 15 App Router；不假定具体项目实测结果",
+        "family": "Next.js"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E14",
+        "source_id": "next14",
+        "url": "https://nextjs.org/docs/14/app/building-your-application/data-fetching/fetching-caching-and-revalidating",
+        "scope": "Next.js 14 App Router；保留动态 API 等例外",
+        "captured_at": "2026-11-26T08:46:03.266282+08:00",
+        "excerpt": "ct 18.2.8 or higher. Caching Data Caching stores data so it doesn't need to be re-fetched from your data source on every request. By default, Next.js automatically caches the returned values of fetch in the Data Cache on the server. This means that the data can be fetched at build time or request time, cached, and reused on each data request. // 'force-cache' is the default, and can be omitted fetch ( 'https://...' , { cache : 'force-cache' }) fetch requests that use the POST method are also automatically cached. Unless it's inside a Route Handler that uses the POST method, then it will not be cached. What is the Data Cache? The Data Cache is a persistent HTTP cache . Depending on ",
+        "title": "Next.js 14 · Data Cache",
+        "family": "Next.js",
+        "excerpt_sha256": "84ecf15337bc1e5b0b977d2ff850682e27c5cdac7063a133e371aa4da6665ccd",
+        "kind": "公开官方文档快照",
+        "retrieval_kind": "dated_official_snapshot"
+      },
+      {
+        "id": "E15",
+        "source_id": "next15",
+        "url": "https://nextjs.org/docs/app/guides/upgrading/version-15",
+        "scope": "14 至 15 迁移说明；不把页面外层最新版本导航当成正文适用版本",
+        "captured_at": "2026-11-26T08:46:03.266282+08:00",
+        "excerpt": " this, update your runtime configuration to edge . A codemod is available to automatically do this. fetch requests fetch requests are no longer cached by default. To opt specific fetch requests into caching, you can pass the cache: 'force-cache' option. app/layout.js export default async function RootLayout () { const a = await fetch ( 'https://...' ) // Not Cached const b = await fetch ( 'https://...' , { cache : 'force-cache' }) // Cached // ... } To opt all fetch requests in a layout or page into caching, you can use the export const fetchCache = 'default-cache' segment config option . If individual fetch requests specify a cache option, that will be used instead. app/l",
+        "title": "Next.js 15 · 迁移指南",
+        "family": "Next.js",
+        "excerpt_sha256": "ef96439e3c81374af2f1702d4ead07a03f21e10e807dcf68f96f91ce9f8cef7c",
+        "kind": "公开官方文档快照",
+        "retrieval_kind": "dated_official_snapshot"
+      }
+    ],
+    "searches": [
+      {
+        "kind": "global_search",
+        "query": "Next.js fetch force-cache 缓存 Next.js 15 App Router；不假定具体项目实测结果 official documentation",
+        "retrieval_kind": "live_search_summary",
+        "items": [
+          {
+            "Title": "Getting Started: Caching and Revalidating | Next.js",
+            "Url": "https://nextjs.org/docs/app/getting-started/caching-and-revalidating",
+            "ContentText": "Caching is a technique for storing the result of data fetching and other computations so that future requests for the same data can be served faster, without doing the work again. While revalidation allows you to update cache entries without having to rebuild your entire application.\nNext.js provides a few APIs to handle caching and revalidation. This guide will walk you through when and how to use them.\nfetch\ncacheTag\nrevalidateTag\nupdateTag\nrevalidatePath\nunstable_cache (Legacy)\nfetch\nBy default, fetch requests are not cached. You can cache individual requests by setting the cache option to 'force-cache' .\napp/page.tsx\nTypeScript\nJavaScript TypeScript\nexport default async function Page () { const data = await fetch ( 'https://...' , { cache : 'force-cache' }) }\nGood to know : Although fetch requests are not cached by default, Next.js will pre-render routes that have fetch requests and cache the HTML. If you want to guarantee a route is dynamic , use the connection API .\nTo revalidate the data returned by a fetch request, you can use the next.revalidate option.\napp/page.tsx\nTypeScript\nJavaScript TypeScript\nexport default async function Page () { const data = await fetch ( 'https://...' , { next : { revalidate : 3600 } }) }\nThis will revalidate the data after a specified amount of seconds.\nYou can also tag fetch requests to enable on-demand cache invalidation:\napp/lib/data.ts\nTypeScript\nJavaScript TypeScript\nexport async function getUserById (id : string ) { const data = await fetch ( `https://...` , { next : { tags : [ 'user' ] , } , }) }\nSee the fetch API reference to learn more.\ncacheTag\ncacheTag allows you to tag cached data in Cache Components so it can be revalidated on-demand. Previously, cache tagging was limited to fetch requests, and caching other work required the experimental unstable_cache API.\nWith Cache Components, you can use the use cache directive to cache any computation, and cacheTag to tag it. This works with database queries, file system operations, and other server-side work.\napp/lib/data.ts\nTypeScript\nJavaScript TypeScript\nimport { cacheTag } from 'next/cache' export async function getProducts () { 'use cache' cacheTag ( 'products' ) const products = await db .query ( 'SELECT * FROM products' ) return products }\nOnce tagged, you can use revalidateTag or updateTag to invalidate the cache entry for products.\nGood to know : cacheTag is used with Cache Components and the use cache directive. It expands the caching and revalidation story beyond fetch .\nSee the cacheTag API reference to learn more.\nrevalidateTag\nrevalidateTag is used to revalidate cache entries based on a tag and following an event. The function now supports two behaviors:\nWith profile=\"max\" : Uses stale-while-revalidate semantics, serving stale content while fetching fresh content in the background\nWithout the second argument : Legacy behavior that immediately expires the cache (deprecated)\n"
+          },
+          {
+            "Title": "Guides: Migrating to Cache Components | Next.js",
+            "Url": "https://nextjs.org/docs/app/guides/migrating-to-cache-components",
+            "ContentText": "When Cache Components is enabled, route segment configs like dynamic , revalidate , and fetchCache are replaced by use cache and cacheLife .\ndynamic = \"force-dynamic\"\nNot needed. All pages are dynamic by default.\n// Before - No longer needed export const dynamic = 'force-dynamic' export default function Page () { return < div >... }\n// After - Just remove it export default function Page () { return < div >... }\ndynamic = \"force-static\"\nStart by removing it. When unhandled uncached or runtime data access is detected during development and build time, Next.js raises an error. Otherwise, the prerendering step automatically extracts the static HTML shell.\nFor uncached data access, add use cache as close to the data access as possible with a long cacheLife like 'max' to maintain cached behavior. If needed, add it at the top of the page or layout.\nFor runtime data access ( cookies() , headers() , etc.), errors will direct you to wrap it with  . Since you started by using force-static , you must remove the runtime data access to prevent any request time work.\n// Before export const dynamic = 'force-static' export default async function Page () { const data = await fetch ( 'https://api.example.com/data' ) return < div >... }\nimport { cacheLife } from 'next/cache' // After - Use 'use cache' instead export default async function Page () { 'use cache' cacheLife ( 'max' ) const data = await fetch ( 'https://api.example.com/data' ) return < div >... }\nrevalidate\nReplace with cacheLife . Use the cacheLife function to define cache duration instead of the route segment config.\n// Before export const revalidate = 3600 // 1 hour export default async function Page () { return < div >... }\n// After - Use cacheLife import { cacheLife } from 'next/cache' export default async function Page () { 'use cache' cacheLife ( 'hours' ) return < div >... }\nfetchCache\nNot needed. With use cache , all data fetching within a cached scope is automatically cached, making fetchCache unnecessary.\n// Before export const fetchCache = 'force-cache'\n// After - Use 'use cache' to control caching behavior export default async function Page () { 'use cache' // All fetches here are cached return < div >... }\nruntime = 'edge'\nNot supported. Cache Components requires the Node.js runtime. Switch to the Node.js runtime (the default) by removing the runtime = 'edge' export. If you need edge behavior for specific routes, use Proxy instead."
+          },
+          {
+            "Title": "Guides: Caching | Next.js",
+            "Url": "https://nextjs.org/docs/app/guides/caching",
+            "ContentText": "Caching in Next.js\nLast updated February 27, 2026\nNext.js improves your application's performance and reduces costs by caching rendering work and data requests. This page provides an in-depth look at Next.js caching mechanisms, the APIs you can use to configure them, and how they interact with each other.\nGood to know : This page helps you understand how Next.js works under the hood but is not essential knowledge to be productive with Next.js. Most of Next.js' caching heuristics are determined by your API usage and have defaults for the best performance with zero or minimal configuration. If you instead want to jump to examples, start here .\nGood to know : This page helps you understand how Next.js works under the hood but is not essential knowledge to be productive with Next.js. Most of Next.js' caching heuristics are determined by your API usage and have defaults for the best performance with zero or minimal configuration. If you instead want to jump to examples, start here .\nGood to know : This page helps you understand how Next.js works under the hood but is\nnot essential knowledge to be productive with Next.js. Most of Next.js' caching heuristics are determined by your API usage and have defaults for the best performance with zero or minimal configuration. If you instead want to jump to examples,\nstart here .\nOverview\nHere's a high-level overview of the different caching mechanisms and their purpose:\n| Mechanism | What | Where | Purpose | Duration |\n| --- | --- | --- | --- | --- |\n| Request Memoization | Return values of functions | Server | Re-use data in a React Component tree | Per-request lifecycle |\n| Data Cache | Data | Server | Store data across user requests and deployments | Persistent (can be revalidated) |\n| Full Route Cache | HTML and RSC payload | Server | Reduce rendering cost and improve performance | Persistent (can be revalidated) |\n| Router Cache | RSC Payload | Client | Reduce server requests on navigation | User session or time-based |\n| Mechanism | What | Where | Purpose | Duration |\n| --- | --- | --- | --- | --- |\n| Request Memoization | Return values of functions | Server | Re-use data in a React Component tree | Per-request lifecycle |\n| Data Cache | Data | Server | Store data across user requests and deployments | Persistent (can be revalidated) |\n| Full Route Cache | HTML and RSC payload | Server | Reduce rendering cost and improve performance | Persistent (can be revalidated) |\n| Router Cache | RSC Payload | Client | Reduce server requests on navigation | User session or time-based |\nMechanism What Where Purpose Duration\nMechanism What Where Purpose Duration\nMechanism\nWhat\nWhere\nPurpose\nDuration\nRequest Memoization Return values of functions Server Re-use data in a React Component tree Per-request lifecycle\nData Cache Data Server Store data across user requests and deployments Persistent (can be revalidated)\nFull Route Cache HTML and RSC payload Server Reduce rendering cost and improve performance Persistent (can be revalidated)\n"
+          }
+        ]
+      },
+      {
+        "kind": "zhihu_search",
+        "query": "Next.js fetch force-cache 缓存 Next.js 15 App Router；不假定具体项目实测结果 教程 条件",
+        "retrieval_kind": "live_search_summary",
+        "items": [
+          {
+            "Title": "Cabloy/Zova 与 Next.js 的前端缓存差异 - 知乎",
+            "Url": "https://zhuanlan.zhihu.com/p/2108498800012694521?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "ContentText": "只有两档：public 和 session。响应头设置也很直接：\n开发环境有特殊处理：metaMode === 'development' 时强制 expires = 0，即 no-cache, no-store, must-revalidate——防止开发时浏览器缓存干扰。\nZova 的 SSR 缓存策略是手动声明式的——每个路由通过 ssrProfile: 'public' | 'session' 决定，不做自动推断。和 Next.js App Router 的自动推断形成鲜明对比：App Router 会检查你有没有用 cookies、headers、searchParams 这些动态 API，有的话自动把路由从 Full Route Cache 里排除。\n五、拉 Next.js 过来并排看\n现在把 Next.js 的三层缓存摆过来。App Router 的架构文档很清楚：\n三层对比\n维度\tZova (Vue 前端)\tNext.js (React 全栈)\n缓存层级\t5 层：内存 + 持久化 + 身份隔离 + SSR HTTP + KeepAlive\t4 层：Memoization + Data Cache + Full Route + Router Cache\n持久化存储\tCookie / localStorage / IndexedDB\t无（浏览器 BFCache + 服务器内存/磁盘）\n持久化默认值\t非 DB 查询内存；DB 查询 IndexedDB (24h)\t默认内存\n身份隔离\t✅ scope=[iid,siteId,userId] epoch token\t❌ 不涉及\nSSR 数据传递\tQueryCache dehydrate → window.INITIAL_STATE_DEFER\tRSC Payload → React reconciliation\nSSR 缓存策略\t显式 profile 声明 public/session\tfetch 选项 + Route Segment Config 自动推断\n异步安全\tPersistenceQueue generation + CancelledError silent\tSWR 后台刷新\n失效触发\tscope 变更自动 invalidate + epoch++\trevalidateTag / revalidatePath / 手动"
+          },
+          {
+            "Title": "Next.js 完整配置指南:从初始化到打包部署 - 知乎",
+            "Url": "https://zhuanlan.zhihu.com/p/2043363929963901497?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "ContentText": "// middleware.ts（项目根目录）\nimport { NextResponse } from 'next/server';\nimport type { NextRequest } from 'next/server';\n\nexport function middleware(request: NextRequest) {\n  const token = request.cookies.get('token')?.value;\n\n  // 保护需要登录的路由\n  if (!token && request.nextUrl.pathname.startsWith('/dashboard')) {\n    return NextResponse.redirect(new URL('/login', request.url));\n  }\n\n  return NextResponse.next();\n}\n\n// 指定中间件生效的路由（推荐用 matcher 精确控制）\nexport const config = {\n  matcher: [\n    '/dashboard/:path*',\n    '/api/protected/:path*',\n    // 排除静态文件和 API\n    '/((?!_next/static|_next/image|favicon.ico).*)',\n  ],\n};\n七、数据获取\n7.1 服务端组件（默认）\n// app/page.tsx - 默认是 Server Component\nasync function getData() {\n  const res = await fetch('https://api.example.com/data', {\n    next: {\n      revalidate: 3600, // ISR: 每小时重新验证\n      // revalidate: 0,  // 每次请求都重新获取（等同 SSR）\n      // cache: 'force-cache', // 强制缓存（默认）\n    },\n    tags: ['data-tag'], // 用于按需重新验证\n  });\n\n  if (!res.ok) throw new Error('Failed to fetch data');\n"
+          },
+          {
+            "Title": "React NextJS App Router 实时获取API - 知乎",
+            "Url": "https://zhuanlan.zhihu.com/p/704157576?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "ContentText": "再加上网上也有许多不同的解决方案，我也都尝试了，但是都没有成功，要么是因为版本不同，要么是因为框架不同，要么是因为我自己的代码写的有问题。\n最终解决方案\n最终，经过各种排列组合的尝试之后，我得出了一个合理的解决方案，就是在useEffect中调用getLocationInformation()，并且在获取后端API的代码中加入next: {revalidate: 0}，代码如下：\n// 获取后端API的代码\nexport async function GET(request: NextRequest) {\n    const res = await fetch(URL + '/api/information', {\n        headers: {\n            'Content-Type': 'application/json',\n        },\n        next: {revalidate: 0} // 0秒后重新获取数据\n    })\n    const data = await res.json()\n    // return Response.json({ data })\n    return NextResponse.json({ data })\n}\n\n// 调用本地API的代码\nuseEffect(() => {\n        getLocationInformation();\n    });\n\nasync function getLocationInformation() {\n    const res = await fetch('/api/getLocationInformation');\n    if (!res.ok) {\n        setMessage(\"Connect fail!\");\n        return;\n    }\n    const data = await res.json();\n    setLocationInformation(data.data);\n    setRootLocationInformation(data.data);\n    for (var _ in data.data) {\n        if (data.data[_][\"is_arrived\"]) setIsNextLocation(LocationInformationLinkedList[_ as keyof TypeLocationInformationLinkedList])\n"
+          }
+        ]
+      }
+    ],
+    "model_raw": "{\"results\":[{\"id\":\"C01\",\"status\":\"refutes\",\"temporal_relation\":\"changed\",\"evidence_ids\":[\"E15\",\"E14\"],\"quotes\":[{\"evidence_id\":\"E15\",\"text\":\"fetch requests are no longer cached by default.\"},{\"evidence_id\":\"E14\",\"text\":\"By default, Next.js automatically caches the returned values of fetch in the Data Cache on the server.\"}],\"reason\":\"Next.js 14 文档称服务端 fetch 默认自动缓存，但迁移指南明确 Next.js 15 中 fetch 请求默认不再缓存，缓存行为已改变，故“迁移至 15 后也无需指定缓存选项”不成立。\",\"suggestion\":\"改为：Next.js 15 的 fetch 默认不缓存；如需缓存须显式传入 cache: 'force-cache'，或用 fetchCache='default-cache' 等配置，并核对该页面正文适用版本。\"},{\"id\":\"C02\",\"status\":\"supports\",\"temporal_relation\":\"unchanged_within_target\",\"evidence_ids\":[\"E15\"],\"quotes\":[{\"evidence_id\":\"E15\",\"text\":\"To opt specific fetch requests into caching, you can pass the cache: 'force-cache' option.\"}],\"reason\":\"Next.js 15 迁移指南明确说明可传入 cache: 'force-cache' 使特定 fetch 请求进入缓存，并给出示例，支持该说法。\",\"suggestion\":\"可保留该结论，建议注明这是针对单个 fetch 的显式选择缓存方式，并区分默认不缓存的前提。\"},{\"id\":\"C03\",\"status\":\"insufficient\",\"temporal_relation\":\"unknown\",\"evidence_ids\":[],\"quotes\":[],\"reason\":\"证据仅说明 force-cache 可显式启用缓存，未提供任何项目配置或性能测量数据，无法支撑“一定快两倍”的量化结论。\",\"suggestion\":\"删除“一定快两倍”表述；如需性能结论，应提供可复现的基准测试与配置，否则只陈述缓存机制，不作速度保证。\"}]}",
+    "model_assessment": {
+      "structure_valid": true,
+      "suggestions": [
+        {
+          "id": "C01",
+          "status": "refutes",
+          "temporal_relation": "changed",
+          "evidence_ids": [
+            "E15",
+            "E14"
+          ],
+          "quotes": [
+            {
+              "evidence_id": "E15",
+              "text": "fetch requests are no longer cached by default."
+            },
+            {
+              "evidence_id": "E14",
+              "text": "By default, Next.js automatically caches the returned values of fetch in the Data Cache on the server."
+            }
+          ],
+          "reason": "Next.js 14 文档称服务端 fetch 默认自动缓存，但迁移指南明确 Next.js 15 中 fetch 请求默认不再缓存，缓存行为已改变，故“迁移至 15 后也无需指定缓存选项”不成立。",
+          "suggestion": "改为：Next.js 15 的 fetch 默认不缓存；如需缓存须显式传入 cache: 'force-cache'，或用 fetchCache='default-cache' 等配置，并核对该页面正文适用版本。"
+        },
+        {
+          "id": "C02",
+          "status": "supports",
+          "temporal_relation": "unchanged_within_target",
+          "evidence_ids": [
+            "E15"
+          ],
+          "quotes": [
+            {
+              "evidence_id": "E15",
+              "text": "To opt specific fetch requests into caching, you can pass the cache: 'force-cache' option."
+            }
+          ],
+          "reason": "Next.js 15 迁移指南明确说明可传入 cache: 'force-cache' 使特定 fetch 请求进入缓存，并给出示例，支持该说法。",
+          "suggestion": "可保留该结论，建议注明这是针对单个 fetch 的显式选择缓存方式，并区分默认不缓存的前提。"
+        },
+        {
+          "id": "C03",
+          "status": "insufficient",
+          "temporal_relation": "unknown",
+          "evidence_ids": [],
+          "quotes": [],
+          "reason": "证据仅说明 force-cache 可显式启用缓存，未提供任何项目配置或性能测量数据，无法支撑“一定快两倍”的量化结论。",
+          "suggestion": "删除“一定快两倍”表述；如需性能结论，应提供可复现的基准测试与配置，否则只陈述缓存机制，不作速度保证。"
+        }
+      ],
+      "issues": []
+    },
+    "business_attempts": {
+      "global_search": 1,
+      "zhihu_search": 1,
+      "zhida_openai": 1
+    },
+    "trace": [
+      {
+        "stage": "extract",
+        "message": "本地预处理得到 3 条候选陈述，处理前 3 条；不是模型提取。",
+        "state": "completed",
+        "at": "2026-11-26T05:52:57.889456+00:00"
+      },
+      {
+        "stage": "plan",
+        "message": "按主题和目标环境检索；官方材料用于取证，社区摘要仅作线索。",
+        "state": "completed",
+        "at": "2026-11-26T05:52:57.890454+00:00"
+      },
+      {
+        "stage": "budget",
+        "message": "免费额度与本次上限检查通过。",
+        "state": "completed",
+        "at": "2026-11-26T05:52:59.729616+00:00"
+      },
+      {
+        "stage": "search",
+        "message": "实时检索：Next.js fetch force-cache 缓存 Next.js 15 App Router；不假定具体项目实测结果 official documentation",
+        "state": "running",
+        "at": "2026-11-26T05:52:59.729616+00:00"
+      },
+      {
+        "stage": "search",
+        "message": "实时检索：Next.js fetch force-cache 缓存 Next.js 15 App Router；不假定具体项目实测结果 教程 条件",
+        "state": "running",
+        "at": "2026-11-26T05:53:02.617712+00:00"
+      },
+      {
+        "stage": "search",
+        "message": "检索步骤完成。摘要仅作线索，不替代官方全文。",
+        "state": "completed",
+        "at": "2026-11-26T05:53:04.394335+00:00"
+      },
+      {
+        "stage": "evidence",
+        "message": "一份官方正文未能获取，保留历史快照并标注日期。",
+        "state": "warning",
+        "at": "2026-11-26T05:53:05.287260+00:00"
+      },
+      {
+        "stage": "evidence",
+        "message": "一份官方正文未能获取，保留历史快照并标注日期。",
+        "state": "warning",
+        "at": "2026-11-26T05:53:06.414859+00:00"
+      },
+      {
+        "stage": "evidence",
+        "message": "收集 2 份官方证据；每份保留范围、日期和摘录。",
+        "state": "completed",
+        "at": "2026-11-26T05:53:06.414859+00:00"
+      },
+      {
+        "stage": "model",
+        "message": "提交一次模型核验；没有格式修复重试。",
+        "state": "running",
+        "at": "2026-11-26T05:53:06.415495+00:00"
+      },
+      {
+        "stage": "validate",
+        "message": "结构校验：通过；可供复核的建议 3 条。",
+        "state": "completed",
+        "at": "2026-11-26T05:53:12.223747+00:00"
+      },
+      {
+        "stage": "review",
+        "message": "所有结论都需要用户确认；格式不合格时保留原文，不自动重试。",
+        "state": "completed",
+        "at": "2026-11-26T05:53:12.223747+00:00"
+      }
+    ],
+    "elapsed_seconds": 14.335,
+    "status": "awaiting_review"
+  },
+  "input": {
+    "title": "Next.js 缓存教程：一次真实闭环探测",
+    "text": "Next.js 14 App Router 的服务端 fetch 默认缓存，因此迁移至 Next.js 15 后也无需指定缓存选项。\n在 Next.js 15 中可通过 cache: 'force-cache' 显式选择缓存。\n只要使用 force-cache，我这个未提供配置和测量数据的项目就一定快两倍。",
+    "original_scope": "Next.js 14 App Router 服务端 fetch；排除动态 API 等缓存例外",
+    "target_scope": "Next.js 15 App Router；不假定具体项目实测结果"
+  },
+  "notice": "2026年11月26日真实运行记录。本次打开只读取保存的数据，不发起搜索或模型调用。官方正文读取失败后使用了有日期的官方快照；不是全部证据均实时获取的验收。"
+}
