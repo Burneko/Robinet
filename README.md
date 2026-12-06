@@ -26,7 +26,7 @@ python3 tools/package_workbuddy.py Robinet-WorkBuddy.zip
 
 静态包解压后以根目录的 index.html 为入口发布，保留同级的 product-plan.pdf。评委端资源已内嵌，无需安装依赖、登录或配置密钥。知乎站内搜索和 DeepSeek 实时核验需按[后端接入说明](docs/实时服务.md)部署 Docker 服务并在服务端配置凭据。刷新页面会清除当前核验，请先导出报告。
 
-详细处理逻辑与来源说明见[核验机制](docs/核验机制.md)。
+[产品说明书](docs/产品说明书.md)介绍入口、目标、功能和体验步骤。详细处理逻辑与来源说明见[核验机制](docs/核验机制.md)。
 
 ## 工程结构
 
@@ -37,7 +37,7 @@ python3 tools/package_workbuddy.py Robinet-WorkBuddy.zip
 | web/lab.mjs | 引文最短长度、空白归一化和逐字命中定位 |
 | local/ | 独立运行的原型服务、配套前端和模拟提供方测试 |
 | service/ | 同源实时服务、知乎站内搜索、DeepSeek 核验、匿名访问统计 |
-| assets/ | 网页风格作品展示图 |
+| assets/ | 网页风格作品展示图、正方形知更鸟图标 |
 | tools/ | 将网页和数据打包成可独立运行的静态入口 |
 | tests/ | 公开版业务逻辑测试 |
 

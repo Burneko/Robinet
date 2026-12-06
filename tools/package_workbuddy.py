@@ -20,6 +20,8 @@ def main():
     html = re.sub(r'<link rel="stylesheet" href="\./([\w.-]+)">',
                   lambda m: '<style>' + (WEB / m[1]).read_text(encoding='utf-8') + '</style>', html)
     html = html.replace('./robin.svg', data_uri('robin.svg', 'image/svg+xml'))
+    html = html.replace('./icon.svg', data_uri('icon.svg', 'image/svg+xml'))
+    html = html.replace('./icon.png', data_uri('icon.png', 'image/png'))
     code = '\n'.join((WEB / name).read_text(encoding='utf-8') for name in ('core.mjs', 'lab.mjs', 'app.mjs'))
     code = re.sub(r'^import [^\n]+ from [^\n]+;\s*$', '', code, flags=re.MULTILINE)
     code = re.sub(r'^export (?=(?:async )?function |const )', '', code, flags=re.MULTILINE)
