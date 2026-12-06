@@ -64,8 +64,8 @@ function sample(family) {
     text:claims.map(c=>c.claim).join('\n\n'),claims});
 }
 
-function loadRecord() {
-  const {input,result} = recorded;
+function loadRecord(job = recorded) {
+  const {input,result} = job;
   const sources = new Map(fixtures.evidence.map(e=>[e.id,e]));
   for (const e of result.evidence) sources.set(e.id,e);
   const claims = result.claims.map((row,i) => {
@@ -76,8 +76,8 @@ function loadRecord() {
     return claim;
   });
   start({title:input.title,text:input.text,target:input.target_scope,original:input.original_scope,
-    mode:'recorded_live_run',claims,agent_run:{id:recorded.id,status:recorded.status,trace:recorded.trace,
-      recorded_at:recorded.recorded_at,model_response:result.model_raw,business_attempts:result.business_attempts}},[...sources.values()]);
+    mode:job.mode,claims,agent_run:{id:job.id,status:job.status,trace:job.trace,
+      recorded_at:job.recorded_at,model_response:result.model_raw,business_attempts:result.business_attempts}},[...sources.values()]);
 }
 
 function queue() {
@@ -90,7 +90,7 @@ function drawReview() {
   queue();
   const c = current();
   const sources = candidateEvidence(c,evidence);
-  const status = c.reviewed ? '已确认' : c.model_used ? '历史模型建议 · 待复核' : c.reference_used ? '样例参考 · 待复核' : '待复核';
+  const status = c.reviewed ? '已确认' : c.model_used ? (session.mode==='live_agent'?'DeepSeek 建议 · 待复核':'历史模型建议 · 待复核') : c.reference_used ? '样例参考 · 待复核' : '待复核';
   byId('detail').innerHTML = `<small>${escape(c.id)} · 原文第 ${escape(c.source_line)} 行</small>
     <h2 class="statement">${escape(c.claim)}</h2><p class="meta">适用环境 · ${escape(c.target_scope || '待补充')}</p>
     <section class="section"><h3>官方证据</h3>${sources.map((e,i)=>`<details class="proof" ${i===0?'open':''}><summary>${escape(e.title)}</summary>
@@ -163,7 +163,7 @@ async function boot() {
     document.querySelectorAll('[data-step]').forEach(el=>el.onclick=()=>show(el.dataset.step));
     byId('replace').onclose=()=>{const action=replacement;replacement=null;if(byId('replace').returnValue==='replace')action?.();};
     byId('home').onclick=()=>show('input'); byId('desk-tab').onclick=()=>show(deskPage); byId('lab-tab').onclick=()=>show('lab');
-    byId('record').onclick=loadRecord;
+    byId('record').onclick=()=>loadRecord();
     byId('claims').onclick=e=>{const b=e.target.closest('[data-index]');if(b){activeIndex=Number(b.dataset.index);drawReview();}};
     byId('detail').oninput=edit;
     byId('detail').onclick=e=>{
@@ -179,6 +179,42 @@ async function boot() {
     byId('json').onclick=()=>download('json');byId('md').onclick=()=>download('md');
     byId('loading').hidden=true;show('input',false);
     await setupLab();
+    if(document.querySelector('meta[name="robinet-service"]')) await setupService();
   } catch { const msg=byId('loading');msg.hidden=false;msg.textContent='数据加载失败，请刷新或重新打开完整发布包。'; }
 }
 boot();
+
+async function setupService() {
+  const response = await fetch('/api/session');
+  if (!response.ok) return;
+  const auth = await response.json();
+  const nav = byId('desk-tab').parentNode;
+  if (auth.login) {
+    const account = document.createElement('button');
+    account.textContent = auth.user ? '退出登录' : '知乎登录';
+    account.onclick = async () => {
+      if (!auth.user) { location.assign('/auth/zhihu'); return; }
+      const res = await fetch('/api/logout',{method:'POST',headers:{'X-Robinet-CSRF':auth.csrf}});
+      if(res.ok) location.replace('/');
+    };
+    nav.append(account);
+  }
+  if (!auth.model || !auth.user) return;
+  const run = document.createElement('button');
+  run.type='button';run.className='secondary';run.textContent='用 DeepSeek 核验';
+  byId('tutorial').querySelector('.actions').prepend(run);
+  run.onclick = async () => {
+    const body = Object.fromEntries(['text','target','original','title'].map(k=>[k,byId(k).value.trim()]));
+    if(body.text.length<5){byId('text').focus();return;}
+    if(!window.confirm('将正文、适用版本及证据提交给 DeepSeek，消耗一次服务端任务预算。继续？'))return;
+    run.disabled=true;run.textContent='正在取证并核验…';
+    try {
+      const res=await fetch('/api/assess',{method:'POST',headers:{'Content-Type':'application/json','X-Robinet-CSRF':auth.csrf},body:JSON.stringify(body)});
+      if(!res.ok)throw Error((await res.json().catch(()=>({}))).error || '实时请求失败，请检查登录状态。');
+      const result=await res.json();
+      loadRecord({mode:'live_agent',id:crypto.randomUUID(),status:result.model_assessment.suggestions.length?'awaiting_review':'needs_review',trace:result.trace,result,
+        input:{...body,title:body.title||'DeepSeek 教程核验',target_scope:body.target,original_scope:body.original}});
+    } catch(err){byId('input-error').textContent=err.message;byId('input-error').hidden=false;}
+    finally{run.disabled=false;run.textContent='用 DeepSeek 核验';}
+  };
+}

@@ -1,0 +1,9 @@
+*
+!web/
+!web/**
+!local/
+local/*
+!local/agent.py
+!service/
+!service/*.py
+!service/requirements.txt

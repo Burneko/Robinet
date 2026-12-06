@@ -51,3 +51,5 @@ python3 -m unittest discover -s local/tests
 7 条展示陈述覆盖 Next.js、Python venv 和 Docker Compose。2026-11-26 的一批真实响应给出三条建议，记录包含证据快照来源、任务轨迹与原始响应。另有结构校验失败的早期样本。上述案例用于说明功能与失败路径，准确率需另行独立标注评测。
 
 官方文档摘录、搜索摘要与模型产物按来源保留；每条证据的 URL、适用范围和快照时间见 web/fixtures.json 与 web/validated-run.json。代码采用 [MIT 许可证](LICENSE)，第三方材料的权利归各自权利人。
+
+实时 DeepSeek、知乎 OAuth 和访问统计的配置见[后端接入说明](docs/实时服务.md)。

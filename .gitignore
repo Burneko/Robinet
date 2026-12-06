@@ -5,3 +5,7 @@ __pycache__/
 .env.*
 node_modules/
 *.zip
+instance/
+*.sqlite3*
+
+.venv/
