@@ -2,19 +2,22 @@
 import hashlib
 import json
 import os
+import re
 import secrets
 import sqlite3
 import threading
+import time
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, build_opener
 
-from flask import Flask, abort, g, jsonify, request, session
+from flask import Flask, abort, g, jsonify, redirect, request, session
 from local.agent import (AgentError, LiveProvider, NoRedirect, build_plan, fetch_document,
                          make_messages, select_document_urls, split_claims, validate_output)
 
 WEB = Path(__file__).resolve().parents[1] / 'web'
 FIXTURES = json.loads((WEB / 'fixtures.json').read_text())
+CALLBACK = '/auth/zhihu/callback'
 
 
 def upstream(url, data=None, headers=None):
@@ -120,15 +123,30 @@ def create_app(config=None):
         conn.executescript("""
         CREATE TABLE IF NOT EXISTS totals(day TEXT PRIMARY KEY, pv INTEGER DEFAULT 0, calls INTEGER DEFAULT 0);
         CREATE TABLE IF NOT EXISTS visitors(day TEXT, user TEXT, PRIMARY KEY(day,user));
+        CREATE TABLE IF NOT EXISTS authenticated_visitors(day TEXT, visitor TEXT, PRIMARY KEY(day,visitor));
         CREATE TABLE IF NOT EXISTS search_cache(query TEXT PRIMARY KEY, result TEXT NOT NULL, expires INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS oauth_pending(state_hash TEXT PRIMARY KEY, expires INTEGER NOT NULL);
         """)
         if 'searches' not in {row[1] for row in conn.execute('PRAGMA table_info(totals)')}:
             conn.execute('ALTER TABLE totals ADD COLUMN searches INTEGER NOT NULL DEFAULT 0')
 
+    uri = cfg.get('ZHIHU_OAUTH_REDIRECT_URI','')
+    try:
+        parts = urlsplit(uri)
+        valid_uri = (parts.scheme == 'https' and bool(parts.hostname) and parts.path == CALLBACK
+                     and not parts.query and not parts.fragment and not parts.username and not parts.password
+                     and parts.port in (None,443))
+    except ValueError:
+        valid_uri = False
+    oauth = bool(cfg.get('ZHIHU_OAUTH_APP_ID') and cfg.get('ZHIHU_OAUTH_APP_KEY') and valid_uri)
+
+    def logged_in():
+        return bool(session.get('zhihu_authorized') and session.get('zhihu_expires',0) > time.time())
+
     @app.after_request
     def privacy(resp):
         resp.headers['Referrer-Policy'] = 'no-referrer'
-        if request.path == '/' or request.path.startswith('/api/'):
+        if request.path == '/' or request.path.startswith(('/api/','/auth/')):
             resp.headers['Cache-Control'] = 'no-store'
         return resp
 
@@ -142,16 +160,80 @@ def create_app(config=None):
         with db() as conn:
             conn.execute("INSERT INTO totals(day,pv) VALUES(date('now','+8 hours'),1) ON CONFLICT(day) DO UPDATE SET pv=pv+1")
             conn.execute("INSERT OR IGNORE INTO visitors VALUES(date('now','+8 hours'),?)",(visitor,))
+            if logged_in():
+                conn.execute("INSERT OR IGNORE INTO authenticated_visitors VALUES(date('now','+8 hours'),?)",(visitor,))
         return (WEB/'index.html').read_text().replace('<head>','<head><meta name="robinet-service" content="1">',1)
 
     @app.get('/api/session')
     def status():
         return jsonify(search=bool(cfg.get('ZHIHU_ACCESS_SECRET')), model=bool(cfg.get('DEEPSEEK_API_KEY')),
+                       login=oauth, user=logged_in(),
                        csrf=session.setdefault('csrf',secrets.token_urlsafe(32)))
+
+    @app.get('/auth/zhihu')
+    def zhihu_login():
+        if not oauth:
+            abort(503)
+        state = secrets.token_urlsafe(32)
+        session['oauth_state'] = state
+        session['oauth_started'] = int(time.time())
+        sharecode = request.args.get('sharecode','')
+        if re.fullmatch(r'[A-Za-z0-9_-]{1,64}',sharecode):
+            session['oauth_sharecode'] = sharecode
+        else:
+            session.pop('oauth_sharecode',None)
+        with db() as conn:
+            conn.execute('DELETE FROM oauth_pending WHERE expires<=?',(int(time.time()),))
+            conn.execute('INSERT INTO oauth_pending VALUES(?,?)',
+                         (hashlib.sha256(state.encode()).hexdigest(),int(time.time())+600))
+        return redirect('https://openapi.zhihu.com/authorize?'+urlencode({
+            'redirect_uri':uri,'app_id':cfg['ZHIHU_OAUTH_APP_ID'],
+            'response_type':'code','state':state}))
+
+    @app.get(CALLBACK)
+    def zhihu_callback():
+        if not oauth:
+            abort(503)
+        expected = session.pop('oauth_state',None)
+        started = session.pop('oauth_started',0)
+        returned = request.args.get('state','')
+        code = request.args.get('authorization_code') or request.args.get('code')
+        if (not isinstance(expected,str) or not isinstance(started,int) or
+                time.time()-started > 600 or not returned or
+                not secrets.compare_digest(expected,returned) or not code or len(code)>2048):
+            abort(400)
+        with db() as conn:
+            if not conn.execute('DELETE FROM oauth_pending WHERE state_hash=? AND expires>?',
+                                (hashlib.sha256(expected.encode()).hexdigest(),int(time.time()))).rowcount:
+                abort(400)
+        token = upstream('https://openapi.zhihu.com/access_token',urlencode({
+            'app_id':cfg['ZHIHU_OAUTH_APP_ID'],'app_key':cfg['ZHIHU_OAUTH_APP_KEY'],
+            'grant_type':'authorization_code','redirect_uri':uri,'code':code}).encode(),
+            {'Content-Type':'application/x-www-form-urlencoded'})
+        if not isinstance(token.get('access_token'),str) or not token['access_token']:
+            abort(502)
+        expires_in = token.get('expires_in')
+        if type(expires_in) is not int or expires_in <= 0:
+            abort(502)
+        visitor = session.get('visitor') or secrets.token_urlsafe(24)
+        sharecode = session.get('oauth_sharecode')
+        session.clear()
+        session.update(visitor=visitor,zhihu_authorized=True,
+                       zhihu_expires=time.time()+min(expires_in,86400))
+        return redirect('/?'+urlencode({'sharecode':sharecode}) if sharecode else '/')
 
     def csrf():
         if not session.get('csrf') or request.headers.get('X-Robinet-CSRF') != session['csrf']:
             abort(403)
+
+    @app.post('/api/logout')
+    def logout():
+        csrf()
+        visitor = session.get('visitor')
+        session.clear()
+        if visitor:
+            session['visitor'] = visitor
+        return '',204
 
     @app.errorhandler(AgentError)
     def failed(exc):

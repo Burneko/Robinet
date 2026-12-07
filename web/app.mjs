@@ -196,6 +196,21 @@ async function setupService() {
   const response = await fetch(api('/api/session'));
   if (!response.ok) return;
   const auth = await response.json();
+  if (auth.login) {
+    const account = document.createElement('button');
+    account.type='button';
+    account.textContent=auth.user?'退出知乎登录':'知乎登录';
+    account.onclick = async () => {
+      if (!auth.user) { location.assign(api('/auth/zhihu')); return; }
+      account.disabled=true;
+      try {
+        const res=await fetch(api('/api/logout'),{method:'POST',headers:{'X-Robinet-CSRF':auth.csrf}});
+        if (res.ok) location.replace(location.pathname+location.search);
+        else account.disabled=false;
+      } catch { account.disabled=false; }
+    };
+    byId('desk-tab').parentNode.append(account);
+  }
   if (auth.search) {
     byId('zhihu-search').hidden = false;
     document.querySelector('#input .intro p').textContent='搜索知乎教程、选一个样例，或粘贴原文。';

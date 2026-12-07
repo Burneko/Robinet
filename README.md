@@ -54,4 +54,4 @@ python3 -m unittest discover -s local/tests
 
 官方文档摘录、搜索摘要与模型产物按来源保留；每条证据的 URL、适用范围和快照时间见 web/fixtures.json 与 web/validated-run.json。代码采用 [MIT 许可证](LICENSE)，第三方材料的权利归各自权利人。
 
-实时 DeepSeek、知乎站内搜索和匿名访问统计的配置见[后端接入说明](docs/实时服务.md)。[展示图](assets/Robinet-展示图.png)可用于作品介绍。
+实时 DeepSeek、知乎站内搜索、可选知乎 OAuth 登录和访问统计的配置见[后端接入说明](docs/实时服务.md)。[展示图](assets/Robinet-展示图.png)可用于作品介绍。
